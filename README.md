@@ -1,0 +1,25 @@
+# SafeLink AI
+## Run (Linux, Python 3.10+, Docker)
+    python -m venv .venv && . .venv/bin/activate
+    pip install -r requirements.txt
+    docker build -t safelink-sandbox sandbox
+    docker network create -o com.docker.network.bridge.name=slbr safelink
+    for n in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10; do sudo iptables -I DOCKER-USER -i slbr -d $n -j DROP; done
+    sudo iptables -I INPUT -i slbr -j DROP
+    cp .env.example .env   # API keys are optional
+    python -m dotenv run -- python backend/app.py
+Open http://127.0.0.1:5000. Run tests with `python -m pytest`.
+
+## Demo
+- Safe: https://example.com
+- Redirect: https://httpbin.org/redirect/3
+- Phishing and login form: host your own harmless page with a password box on a public test domain.
+- Blocked/invalid: http://127.0.0.1, "hello"
+- QR: make a QR code for https://example.com with any generator.
+
+## Limits
+- The preview is a screenshot and log, not a live interactive session.
+- iptables rules apply to Linux hosts and vanish on reboot. Docker Desktop needs its own egress firewall.
+- Containers share the host kernel. Use a disposable VM for hostile sites.
+- Heuristic scores can be wrong. VirusTotal only looks up URLs it already knows.
+- Local single-user demo: no login or rate limiting. Do not expose it to the internet.

@@ -1,0 +1,7 @@
+flask
+requests
+reportlab
+opencv-python-headless
+numpy
+python-dotenv
+pytest
