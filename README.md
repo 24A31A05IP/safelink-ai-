@@ -10,6 +10,18 @@
     python -m dotenv run -- python backend/app.py
 Open http://127.0.0.1:5000. Run tests with `python -m pytest`.
 
+## Deploy to Netlify
+The repository includes `netlify.toml` and a Python Netlify function adapter.
+
+1. Import the GitHub repository in Netlify.
+2. Use the repository root as the base directory.
+3. Keep the build settings from `netlify.toml` (`frontend` publish directory and `netlify/functions` functions directory).
+4. Deploy the `main` branch.
+
+The public site serves the frontend from `frontend/` and routes `/api/*`, `/shot/*`, and `/report/*` to the existing Flask backend.
+
+Netlify serverless functions cannot run Docker containers. URL checks, QR decoding, risk assessment, history, and PDF reports remain available, but the isolated browser sandbox is unavailable on Netlify and will return a sandbox-unavailable result.
+
 ## Demo
 - Safe: https://example.com
 - Redirect: https://httpbin.org/redirect/3
