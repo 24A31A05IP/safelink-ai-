@@ -28,6 +28,12 @@ status = 200
 force = true
 
 [[redirects]]
+from = "/health"
+to = "/.netlify/functions/app/health"
+status = 200
+force = true
+
+[[redirects]]
 from = "/frontend/*"
 to = "/:splat"
 status = 200

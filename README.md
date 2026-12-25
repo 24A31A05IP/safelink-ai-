@@ -22,6 +22,14 @@ The public site serves the frontend from `frontend/` and routes `/api/*`, `/shot
 
 Netlify serverless functions cannot run Docker containers. URL checks, QR decoding, risk assessment, history, and PDF reports remain available, but the isolated browser sandbox is unavailable on Netlify and will return a sandbox-unavailable result.
 
+## Run on Other Platforms
+- **Production WSGI:** `gunicorn --bind 0.0.0.0:$PORT wsgi:app`
+- **Docker:** `docker build -t safelink-ai .` then `docker run --rm -p 5000:5000 safelink-ai`
+- **Render/Railway:** use the repository root and the `Procfile` or `render.yaml` start command.
+- **Local direct run:** `python wsgi.py`
+
+Set `PORT`, `HOST`, and `SAFELINK_DATA_DIR` as environment variables when a platform requires custom values.
+
 ## Demo
 - Safe: https://example.com
 - Redirect: https://httpbin.org/redirect/3

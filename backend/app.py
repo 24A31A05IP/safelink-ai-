@@ -5,14 +5,21 @@ import cv2, numpy as np
 from flask import Flask, request, jsonify, send_file, send_from_directory
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Image
 from reportlab.lib.styles import getSampleStyleSheet
-from url_analyzer import validate, analyze
-from risk_engine import score
-import services
+try:
+    from .url_analyzer import validate, analyze
+    from .risk_engine import score
+    from . import services
+except ImportError:
+    from url_analyzer import validate, analyze
+    from risk_engine import score
+    import services
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = Path(os.getenv("SAfelink_SHOTS", "/tmp/screenshots" if os.getenv("NETLIFY") else ROOT/"screenshots"))
+DATA_DIR = Path(os.getenv("SAFELINK_DATA_DIR", "/tmp" if os.getenv("NETLIFY") else ROOT))
+SHOTS = Path(os.getenv("SAFELINK_SHOTS", DATA_DIR/"screenshots"))
+DB = Path(os.getenv("SAFELINK_DB", DATA_DIR/"safelink.db"))
 SHOTS.mkdir(parents=True, exist_ok=True)
-DB = Path(os.getenv("SAfelink_DB", "/tmp/safelink.db" if os.getenv("NETLIFY") else ROOT/"safelink.db"))
+DB.parent.mkdir(parents=True, exist_ok=True)
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 5*1024*1024
 
@@ -30,6 +37,9 @@ def load(i):
 
 @app.get("/")
 def home(): return send_from_directory(ROOT/"frontend", "index.html")
+
+@app.get("/health")
+def health(): return jsonify(status="ok")
 
 @app.get("/frontend/<path:filename>")
 def frontend(filename): return send_from_directory(ROOT/"frontend", filename)
@@ -87,4 +97,4 @@ def report(sid):
     return send_file(buf, mimetype="application/pdf", as_attachment=True, download_name=f"safelink-{d['id']}.pdf")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
+    app.run(host=os.getenv("HOST", "0.0.0.0"), port=int(os.getenv("PORT", "5000")))
