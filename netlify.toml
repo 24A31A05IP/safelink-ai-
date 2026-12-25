@@ -5,31 +5,32 @@ command = "echo \"Building SafeLink AI\""
 
 [build.environment]
 PYTHON_VERSION = "3.12"
+NODE_VERSION = "20"
 
 [functions]
 included_files = ["backend/**", "frontend/**"]
 
 [[redirects]]
 from = "/api/*"
-to = "/.netlify/functions/app/:splat"
+to = "/.netlify/functions/proxy/api/:splat"
 status = 200
 force = true
 
 [[redirects]]
 from = "/shot/*"
-to = "/.netlify/functions/app/shot/:splat"
+to = "/.netlify/functions/proxy/shot/:splat"
 status = 200
 force = true
 
 [[redirects]]
 from = "/report/*"
-to = "/.netlify/functions/app/report/:splat"
+to = "/.netlify/functions/proxy/report/:splat"
 status = 200
 force = true
 
 [[redirects]]
 from = "/health"
-to = "/.netlify/functions/app/health"
+to = "/.netlify/functions/proxy/health"
 status = 200
 force = true
 

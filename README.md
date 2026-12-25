@@ -22,6 +22,15 @@ The public site serves the frontend from `frontend/` and routes `/api/*`, `/shot
 
 Netlify serverless functions cannot run Docker containers. URL checks, QR decoding, risk assessment, history, and PDF reports remain available, but the isolated browser sandbox is unavailable on Netlify and will return a sandbox-unavailable result.
 
+### Connect Netlify to a Render backend
+1. Deploy this repository to Render with the `render.yaml` configuration.
+2. Copy the Render service URL, for example `https://safelink-ai.onrender.com`.
+3. In Netlify, open **Site configuration → Environment variables**.
+4. Add `RENDER_BACKEND_URL` with the Render service URL and no trailing slash.
+5. Trigger a Netlify redeploy.
+
+The Netlify proxy forwards `/api/*`, `/shot/*`, `/report/*`, and `/health` to Render. The browser continues to call relative URLs, so no frontend URL changes or CORS configuration are required.
+
 ## Run on Other Platforms
 - **Production WSGI:** `gunicorn --bind 0.0.0.0:$PORT wsgi:app`
 - **Docker:** `docker build -t safelink-ai .` then `docker run --rm -p 5000:5000 safelink-ai`
