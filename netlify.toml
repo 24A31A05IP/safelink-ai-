@@ -1,0 +1,39 @@
+[build]
+publish = "frontend"
+functions = "netlify/functions"
+command = "echo \"Building SafeLink AI\""
+
+[build.environment]
+PYTHON_VERSION = "3.12"
+
+[functions]
+included_files = ["backend/**", "frontend/**"]
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/app/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/shot/*"
+to = "/.netlify/functions/app/shot/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/report/*"
+to = "/.netlify/functions/app/report/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/frontend/*"
+to = "/:splat"
+status = 200
+force = true
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200

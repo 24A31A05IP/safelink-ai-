@@ -1,4 +1,4 @@
-import base64, json, sqlite3, uuid, datetime, io
+import base64, json, sqlite3, uuid, datetime, io, os
 from pathlib import Path
 from xml.sax.saxutils import escape
 import cv2, numpy as np
@@ -10,8 +10,9 @@ from risk_engine import score
 import services
 
 ROOT = Path(__file__).resolve().parent.parent
-SHOTS = ROOT/"screenshots"; SHOTS.mkdir(exist_ok=True)
-DB = ROOT/"safelink.db"
+SHOTS = Path(os.getenv("SAfelink_SHOTS", "/tmp/screenshots" if os.getenv("NETLIFY") else ROOT/"screenshots"))
+SHOTS.mkdir(parents=True, exist_ok=True)
+DB = Path(os.getenv("SAfelink_DB", "/tmp/safelink.db" if os.getenv("NETLIFY") else ROOT/"safelink.db"))
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 5*1024*1024
 
@@ -85,4 +86,5 @@ def report(sid):
     SimpleDocTemplate(buf).build(flow); buf.seek(0)
     return send_file(buf, mimetype="application/pdf", as_attachment=True, download_name=f"safelink-{d['id']}.pdf")
 
-if __name__ == "__main__": app.run("127.0.0.1", 5000)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
