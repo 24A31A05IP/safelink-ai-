@@ -2,7 +2,7 @@ services:
   - type: web
     name: safelink-ai
     runtime: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && playwright install --with-deps chromium
     startCommand: gunicorn --bind 0.0.0.0:$PORT wsgi:app
     healthCheckPath: /health
     envVars:

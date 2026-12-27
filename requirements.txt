@@ -6,3 +6,4 @@ numpy
 python-dotenv
 pytest
 gunicorn
+playwright==1.49.0

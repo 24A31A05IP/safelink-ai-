@@ -1,4 +1,7 @@
-import base64, json, os, subprocess, uuid, requests
+import base64, json, os, subprocess, sys, uuid, requests
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 def virustotal(url):
     c = {"name":"VirusTotal reputation","status":"unknown","points":0,"detail":"No API key configured"}
@@ -23,12 +26,29 @@ def sandbox(url):
       "--memory","768m","--cpus","1","--pids-limit","256","safelink-sandbox",url]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
-        return json.loads(out.stdout)
-    except Exception as e:
-        return {"error": f"Sandbox unavailable ({type(e).__name__}). Check Docker, image and network."}
+        result = json.loads(out.stdout)
+        if result.get("error"):
+            raise RuntimeError(result["error"])
+        return result
+    except Exception:
+        return host_sandbox(url)
     finally:
         try: subprocess.run(["docker","rm","-f",name], capture_output=True, timeout=10)
         except Exception: pass
+
+def host_sandbox(url):
+    try:
+        out = subprocess.run(
+            [sys.executable, str(ROOT/"sandbox"/"monitor.py"), url],
+            capture_output=True, text=True, timeout=45,
+        )
+        result = json.loads(out.stdout)
+        if result.get("error"):
+            raise RuntimeError(result["error"])
+        result["sandbox_mode"] = "host-browser-fallback"
+        return result
+    except Exception as e:
+        return {"error": f"Sandbox unavailable ({type(e).__name__}). Check Playwright and Chromium."}
 
 def behaviour(box):
     names = ["Redirects","Pop-ups","Downloads","Login form","Blocked requests"]

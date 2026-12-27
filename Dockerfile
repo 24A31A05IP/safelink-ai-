@@ -7,9 +7,11 @@ WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m playwright install --with-deps chromium
 
 COPY backend ./backend
 COPY frontend ./frontend
+COPY sandbox/monitor.py ./sandbox/monitor.py
 COPY wsgi.py .
 
 EXPOSE 5000
