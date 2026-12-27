@@ -42,14 +42,14 @@ try:
     ctx.on("page", popup)
     page.on("download", lambda d: (r["downloads"].append(d.suggested_filename[:100]), d.cancel()))
     page.on("dialog", lambda d: d.dismiss())
-    try: page.goto(sys.argv[1], timeout=20000)
+    try: page.goto(sys.argv[1], wait_until="domcontentloaded", timeout=10000)
     except Exception as e: r["note"] = str(e)[:200]
-    page.wait_for_timeout(4000)
+    page.wait_for_timeout(1000)
     if not page.url.startswith("http"): raise RuntimeError("Page did not load")
     r["final_url"] = page.url
     r.update(page.evaluate("""()=>{const p=[...document.querySelectorAll('input[type=password]')];
       return {password_fields:p.length,cross_form:p.some(i=>i.form&&new URL(i.form.action,location).origin!==location.origin)}}"""))
-    r["screenshot"] = base64.b64encode(page.screenshot()).decode()
+    r["screenshot"] = base64.b64encode(page.screenshot(timeout=5000)).decode()
     b.close()
 except Exception as e: r = {"error": str(e)[:200]}
 print(json.dumps(r))

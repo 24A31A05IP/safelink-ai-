@@ -40,7 +40,7 @@ def host_sandbox(url):
     try:
         out = subprocess.run(
             [sys.executable, str(ROOT/"sandbox"/"monitor.py"), url],
-            capture_output=True, text=True, timeout=45,
+            capture_output=True, text=True, timeout=20,
         )
         result = json.loads(out.stdout)
         if result.get("error"):
